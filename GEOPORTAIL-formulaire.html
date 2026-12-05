@@ -939,12 +939,12 @@ const planIGN = L.tileLayer(
 });
 
 
-
-
-
-
-
-
+const planIGN = L.tileLayer(
+'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',
+{
+  attribution:'© IGN-F/Geoportail',
+  maxZoom:19
+});
 
 
 
