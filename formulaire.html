@@ -273,6 +273,39 @@ button:hover{
     gap:10px;
     flex-wrap:wrap;
 }
+.resume-fiche{
+ background:#fff;
+ border:1px solid #d7dde5;
+ border-radius:15px;
+ overflow:hidden;
+ box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+.resume-section{
+ padding:15px 20px;
+ border-top:1px solid #e5e5e5;
+}
+
+.resume-section:first-child{
+ border-top:none;
+}
+
+.resume-label{
+ font-weight:bold;
+ color:#555;
+ margin-bottom:8px;
+}
+
+.resume-value{
+ color:#222;
+}
+    
+.resume-photo img{
+ width:100%;
+ max-height:350px;
+ object-fit:cover;
+ display:block;
+}
     
 </style>
 </head>
@@ -292,7 +325,9 @@ button:hover{
 <div class="content">
 
 
-
+<div class="resume-photo">
+    <img id="resumeImg">
+</div>
 
 
 
@@ -562,6 +597,7 @@ placeholder="Commentaires"></textarea>
 
 <!-- PAGE 8 -->
 
+
 <div class="page">
 
     <h2>8. Vérification et envoi</h2>
@@ -756,6 +792,35 @@ function show(){
             document.querySelector(
                 'input[name="photos"]'
             );
+        
+        
+        
+        
+           
+let photoHTML = "";
+
+if (photoInput.files.length) {
+
+ const photoURL = URL.createObjectURL(photoInput.files[0]);
+
+ photoHTML = `
+ <img
+  src="${photoURL}"
+  style="
+   width:100%;
+   max-height:350px;
+   object-fit:cover;
+   border-radius:12px;
+   margin-bottom:15px;
+  ">
+ `;
+}            
+  
+  
+  
+  
+  
+            
 
         document.getElementById("r-coords").textContent =
             `${data.latitude}, ${data.longitude}`;
@@ -833,8 +898,94 @@ console.log(
         document.getElementById("r-commentaires").textContent =
             data.commentaires || "Non renseigné";
 
-document.getElementById("resume8").innerHTML =
-document.getElementById("resume-card").innerHTML;
+
+
+
+
+
+
+document.getElementById("resume8").innerHTML = `
+
+${photoHTML}
+<div class="resume-fiche">
+ <div class="resume-section">
+  <div class="resume-label">📍 Adresse</div>
+  <div class="resume-value">
+Latitude : ${data.latitude}<br>
+Longitude : ${data.longitude}
+</div>
+   <div class="resume-value">${data.adresse || "-"}</div>
+ </div>
+ <div class="resume-section">
+  <div class="resume-label">📂 Catégorie</div>
+  <div class="resume-value">${data.categorie || "-"}</div>
+ </div>
+ <div class="resume-section">
+  <div class="resume-label">🏷️ Nom</div>
+  <div class="resume-value">${data.nom || "-"}</div>
+ </div>
+ <div class="resume-section">
+  <div class="resume-label">🏠 Propriétaire</div>
+  <div class="resume-value">${data.proprietaire || "-"}</div>
+ </div>
+ <div class="resume-section">
+  <div class="resume-label">🚶 Accès</div>
+  <div class="resume-value">${data.acces || "-"}</div>
+ </div>
+ <div class="resume-section">
+  <div class="resume-label">📄 Description</div>
+  <div class="resume-value">${data.description || "-"}</div>
+ </div>
+<div class="resume-section">
+  <div class="resume-label">🧱 Matériaux</div>
+  <div class="resume-value">${data.materiaux || "-"}</div>
+ </div>
+ <div class="resume-section">
+  <div class="resume-label">📅 Période</div>
+  <div class="resume-value">${data.periode || "-"}</div>
+ </div>
+ <div class="resume-section">
+  <div class="resume-label">📜 Historique</div>
+  <div class="resume-value">${data.historique || "-"}</div>
+ </div>
+ <div class="resume-section">
+ <div class="resume-label">💬 Commentaires</div>
+ <div class="resume-value">${data.commentaires || "-"}</div>
+</div>
+<div id="resumeMap"></div>
+</div>
+`;
+setTimeout(() => {
+ const resumeMap = L.map('resumeMap').setView(
+   [
+     parseFloat(data.latitude),
+     parseFloat(data.longitude)
+   ],   18
+ );
+ L.tileLayer(  'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+   {
+     attribution:'© OpenStreetMap'
+   }
+ ).addTo(resumeMap);
+ L.marker(
+   [
+     parseFloat(data.latitude),
+     parseFloat(data.longitude)
+   ]
+ ).addTo(resumeMap);
+
+}, 100);
+
+
+
+// puis ensuite seulement
+
+
+
+
+ 
+ 
+ 
         
     } else {
 
@@ -1226,4 +1377,5 @@ show();
 
 </body>
 </html>
+
 
