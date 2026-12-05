@@ -941,7 +941,12 @@ const photoIGN = L.tileLayer(
 
 osm.addTo(map);
 
-
+L.control.layers(
+{
+    "🗺️ OpenStreetMap": osm,
+    "📷 Photo aérienne IGN": photoIGN
+}
+).addTo(map);
 
 
 
