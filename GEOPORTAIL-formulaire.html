@@ -1,1 +1,1201 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>PATPEN - Inventaire patrimonial</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet/dist/leaflet.css">
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#aad3df;
+    display:flex;
+    justify-content:center;
+    padding:30px;
+    box-sizing:border-box;
+}
+
+.app{
+    width:95%;
+    max-width:1000px;
+    background:#fff;
+    border-radius:15px;
+    overflow:hidden;
+    box-shadow:0 12px 40px rgba(0,0,0,0.15);
+    display:flex;
+}
+
+.sidebar{
+    width:180px;
+    background:#f7f7f7;
+    border-right:1px solid #ddd;
+    padding:15px;
+}
+
+.sidebar h2{
+    margin-top:0;
+    text-align:center;
+}
+
+.step{
+    padding:6px;
+    font-size:12px;
+}
+
+.active-step{
+    font-weight:bold;
+    color:#9b4b82;
+}
+
+.content{
+    flex:1;
+    padding:20px;
+}
+
+.page{
+    display:none;
+}
+
+.page.active{
+    display:block;
+}
+
+#map{
+    height:350px;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+input,
+textarea,
+select{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    box-sizing:border-box;
+}
+
+button{
+    padding:10px 16px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    background:#9b4b82;
+    color:white;
+}
+
+button:hover{
+    background:#7e3c69;
+}
+
+#json{
+    background:#f3f3f3;
+    padding:10px;
+    border-radius:8px;
+    white-space:pre-wrap;
+}
+
+.success{
+    display:none;
+    background:#dff0d8;
+    color:#3c763d;
+    padding:10px;
+    border-radius:6px;
+    margin-bottom:10px;
+}
+
+.error{
+    display:none;
+    background:#f2dede;
+    color:#a94442;
+    padding:10px;
+    border-radius:6px;
+    margin-bottom:10px;
+}
+
+.nav{
+    margin-top:15px;
+    display:flex;
+    justify-content:space-between;
+}
+.send-btn{
+    margin-top:20px;
+    background:#28a745;
+    color:white;
+    font-weight:bold;
+    font-size:16px;
+    padding:12px 24px;
+}
+
+.send-btn:hover{
+    background:#218838;
+}
+
+.restart-btn{
+    background:#009688 !important;
+    color:white;
+}
+
+.restart-btn:hover{
+    background:#00796b !important;
+}
+/* =========================
+   VERSION MOBILE
+   ========================= */
+
+@media (max-width:768px){
+
+    body{
+        padding:5px;
+    }
+
+    .app{
+        display:block;
+        width:100%;
+        max-width:none;
+        border-radius:10px;
+    }
+
+    /* cache le menu vertical */
+    .sidebar{
+        display:none;
+    }
+
+    /* pleine largeur */
+    .content{
+        width:100%;
+        padding:10px;
+    }
+
+    /* carte beaucoup plus grande */
+    #map{
+        width:100%;
+        height:220px;
+        min-height:220px;
+        max-height:220px;
+        margin-bottom:10px;
+        border-radius:8px;
+    }
+
+    h2{
+        font-size:22px;
+        margin-top:0;
+    }
+
+    input,
+    textarea,
+    select{
+        font-size:16px;
+    }
+
+    .nav{
+        display:flex;
+        gap:10px;
+    }
+
+    .nav button{
+        flex:1;
+    }
+
+    .send-btn{
+        width:100%;
+    }
+
+}
+
+.resume-card{
+  background:#fff;
+  border-radius:16px;
+  padding:20px;
+  margin:15px 0;
+  box-shadow:0 4px 12px rgba(0,0,0,.08);
+  border-left:5px solid #2e7d32;
+}
+
+.resume-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:15px;
+}
+
+.info-item{
+  background:#f5f7f8;
+  padding:12px;
+  border-radius:10px;
+}
+
+.info-item strong{
+  display:block;
+  color:#2e7d32;
+  margin-bottom:5px;
+}
+
+.info-item span{
+  font-weight:600;
+}
+.success{
+    display:none;
+    margin-top:12px;
+    color:#1b7f3a;
+    text-align:center;
+    font-weight:bold;
+}
+
+.error{
+    display:none;
+    margin-top:12px;
+    color:#c62828;
+    text-align:center;
+    font-weight:bold;
+}
+
+.btn-home{
+    display:inline-block;
+    margin-top:15px;
+    background:#205ba4;
+    color:white;
+    text-decoration:none;
+    padding:12px 20px;
+    border-radius:6px;
+    font-weight:bold;
+}
+    
+#actions-fin{
+    margin-top:15px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+    
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="sidebar">
+
+<h2>PATPEN</h2>
+
+<div id="steps"></div>
+
+</div>
+
+<div class="content">
+
+
+
+
+
+
+
+
+
+    
+
+<form id="f">
+
+<!-- PAGE 1 -->
+
+<div class="page active">
+
+<h2>1. Localisation</h2>
+
+<div id="map"></div>
+
+<input id="lat" name="latitude" readonly>
+
+<input id="lng" name="longitude" readonly>
+
+<input
+name="commune"
+value="Pénestin">
+
+<input
+id="adresse"
+name="adresse"
+placeholder="Adresse"
+onchange="rechercherAdresse()">
+
+
+</div>
+
+<!-- PAGE 2 -->
+
+<div class="page">
+
+<h2>2. Illustration</h2>
+
+<input
+type="file"
+name="photos"
+multiple>
+
+<textarea
+name="legende"
+placeholder="Légende"></textarea>
+
+<input
+name="credit_photo"
+placeholder="Crédit Photo (auteur)">
+
+</div>
+
+<!-- PAGE 3 -->
+
+<div class="page">
+
+<h2>3. Désignation</h2>
+
+<select name="categorie">
+
+<option>Puits</option>
+<option>Fontaine</option>
+<option>Lavoir</option>
+<option>Four à pain</option>
+<option>Religieux</option>
+<option>Mégalithe</option>
+<option>Moulin</option>
+<option>Maison remarquable</option>
+<option>Arbre remarquable</option>
+<option>Abreuvoir</option>
+<option>Blockhaus</option>
+<option>Sentier Randonnée patrimoniale</option>
+<option>Autres</option>
+
+</select>
+
+<input
+name="nom"
+placeholder="Nom du patrimoine (Dénomination)">
+
+</div>
+
+<!-- PAGE 4 -->
+
+<div class="page">
+
+<h2>4. Propriété</h2>
+
+<input
+name="proprietaire"
+placeholder="Propriétaire">
+
+<select name="acces">
+<option>Privé</option>
+<option>Public</option>
+<option>Communal</option>
+</select>
+
+</div>
+
+<!-- PAGE 5 -->
+
+<div class="page">
+
+<h2>5. Description</h2>
+
+<textarea
+name="description"
+placeholder="Description, état, usage"></textarea>
+
+<input
+name="materiaux"
+placeholder="Matériaux">
+
+</div>
+
+<!-- PAGE 6 -->
+
+<div class="page">
+
+<h2>6. Historique</h2>
+
+<select name="periode">
+
+<option>Les époques</option>
+<option>Préhistoire</option>
+<option>Antiquité</option>
+<option>Moyen âge</option>
+<option>Les Temps modernes</option>
+<option>Epoque contemporaine</option>
+
+
+</select>
+
+<textarea
+name="historique"
+placeholder="Historique"></textarea>
+
+
+</div>
+
+<!-- PAGE 7 -->
+
+<div class="page">
+
+<h2>7. Observations</h2>
+
+<textarea
+name="commentaires"
+placeholder="Commentaires"></textarea>
+
+
+<h3 style="display:none;">Résumé</h3>
+
+
+<div id="resume-card" class="resume-card" style="display:none;">
+  <div class="resume-grid">
+
+
+
+
+
+
+
+
+      
+
+    <!-- 1. Localisation -->
+
+    <div class="info-item">
+      <strong>📍 Coordonnées</strong>
+      <span id="r-coords">-</span>
+    </div>
+
+    <div class="info-item">
+      <strong>🏘️ Commune</strong>
+      <span id="r-commune">-</span>
+    </div>
+
+    <div class="info-item">
+      <strong>📮 Adresse</strong>
+      <span id="r-adresse">-</span>
+    </div>
+
+    <!-- 2. Illustration -->
+
+<div class="info-item">
+  <strong>📷 Photo</strong>
+  <span id="r-photo">Aucune photo</span>
+</div>
+
+<div class="info-item">
+  <strong>📝 Légende photo</strong>
+  <span id="r-legende">-</span>
+</div>
+
+<div class="info-item">
+  <strong>📸 Crédit photo</strong>
+  <span id="r-credit">-</span>
+</div>
+
+
+
+    <!-- 3. Désignation -->
+
+    <div class="info-item">
+      <strong>📂 Catégorie</strong>
+      <span id="r-categorie">-</span>
+    </div>
+
+
+    <div class="info-item">
+      <strong>🏷️ Nom</strong>
+      <span id="r-nom">-</span>
+    </div>
+
+    <!-- 4. Propriété -->
+
+    <div class="info-item">
+      <strong>🏠 Propriétaire</strong>
+      <span id="r-proprietaire">-</span>
+    </div>
+
+    <div class="info-item">
+      <strong>🚶 Accès</strong>
+      <span id="r-acces">-</span>
+    </div>
+
+    <!-- 5. Description -->
+
+    <div class="info-item">
+      <strong>📄 Description</strong>
+      <span id="r-description">-</span>
+    </div>
+
+    <div class="info-item">
+      <strong>🧱 Matériaux</strong>
+      <span id="r-materiaux">-</span>
+    </div>
+
+    <!-- 6. Historique -->
+
+    <div class="info-item">
+      <strong>📅 Période</strong>
+      <span id="r-periode">-</span>
+    </div>
+
+    <div class="info-item">
+      <strong>📜 Historique</strong>
+      <span id="r-historique">-</span>
+    </div>
+
+    <!-- 7. Observations -->
+
+    <div class="info-item">
+      <strong>💬 Commentaires</strong>
+      <span id="r-commentaires">-</span>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- PAGE 8 -->
+
+<div class="page">
+
+    <h2>8. Vérification et envoi</h2>
+
+    <h3>Résumé</h3>
+
+<div id="resume8"></div>
+
+
+    
+<button
+type="button"
+id="sendBtn"
+class="send-btn">
+
+Envoyer la contribution
+
+</button>
+
+    <div id="success" class="success">
+✅ Contribution enregistrée dans PATPEN.
+</div>
+
+<div id="error" class="error">
+❌ Erreur pendant l'envoi.
+</div>
+
+
+<div id="actions-fin" style="display:none;">
+
+    <a
+        href="index.html"
+        class="btn-home">
+
+        🏠 Retour à l'accueil
+
+    </a>
+
+    <button
+        type="button"
+        id="newContribution"
+        class="btn-home">
+
+        ➕ Nouvelle contribution
+
+    </button>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+
+
+</div>
+
+</form>
+
+<div class="nav">
+
+
+
+<button type="button" onclick="prev()">
+Précédent
+</button>
+
+
+<button type="button" onclick="next()">
+Suivant
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+const WEBAPP_URL =
+"https://script.google.com/macros/s/AKfycbx4n1FdZuN-jMrM3myRBQzR8PNpPQP6CvVGW1boaHH07MkEtvzHYd9PX7c40mepltmc7w/exec";
+
+    
+const names=[
+"Localisation",
+"Illustration",
+"Désignation",
+"Propriété",
+"Description",
+"Historique",
+"Observations",
+"Vérification"
+];
+
+let cur=0;
+
+const pages=
+document.querySelectorAll(".page");
+
+const steps=
+document.getElementById("steps");
+
+function renderSteps(){
+
+    steps.innerHTML="";
+
+    names.forEach((n,i)=>{
+
+        const d=
+        document.createElement("div");
+
+        d.className=
+        i===cur
+        ? "step active-step"
+        : "step";
+
+        d.textContent=
+        (i+1)+". "+n;
+
+        steps.appendChild(d);
+
+    });
+
+}
+
+function show(){
+
+    pages.forEach((p,i)=>{
+
+        p.classList.toggle(
+            "active",
+            i===cur
+        );
+
+    });
+
+    renderSteps();
+
+    setTimeout(() => {
+        map.invalidateSize();
+    }, 200);
+
+    const nextBtn =
+        document.querySelector(".nav button:last-child");
+
+    if(cur===7){
+
+        nextBtn.textContent =
+            "Ajouter une autre contribution";
+
+        nextBtn.style.background =
+            "#205ba4";
+
+        const data = {
+            latitude: document.getElementById("lat").value,
+            longitude: document.getElementById("lng").value,
+
+            commune: document.querySelector('[name="commune"]').value,
+            adresse: document.querySelector('[name="adresse"]').value,
+
+            legende: document.querySelector('[name="legende"]').value,
+            credit_photo: document.querySelector('[name="credit_photo"]').value,
+
+            categorie: document.querySelector('[name="categorie"]').value,
+            nom: document.querySelector('[name="nom"]').value,
+
+            proprietaire: document.querySelector('[name="proprietaire"]').value,
+            acces: document.querySelector('[name="acces"]').value,
+
+            description: document.querySelector('[name="description"]').value,
+            materiaux: document.querySelector('[name="materiaux"]').value,
+
+            periode: document.querySelector('[name="periode"]').value,
+            historique: document.querySelector('[name="historique"]').value,
+
+            commentaires: document.querySelector('[name="commentaires"]').value
+        };
+
+        const photoInput =
+            document.querySelector(
+                'input[name="photos"]'
+            );
+
+        document.getElementById("r-coords").textContent =
+            `${data.latitude}, ${data.longitude}`;
+
+        document.getElementById("r-commune").textContent =
+            data.commune || "-";
+
+        document.getElementById("r-adresse").textContent =
+            data.adresse || "-";
+
+        document.getElementById("r-photo").textContent =
+            photoInput.files.length
+            ? photoInput.files[0].name
+            : "Aucune photo";
+
+        document.getElementById("r-legende").textContent =
+            data.legende || "-";
+
+        document.getElementById("r-credit").textContent =
+            data.credit_photo || "-";
+
+       
+        
+
+
+
+
+
+
+        console.log("DATA =", data);
+
+console.log(
+    "r-categorie =",
+    document.getElementById("r-categorie")
+);
+
+console.log(
+    "categorie =",
+    data.categorie
+);
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        document.getElementById("r-categorie").textContent =
+            data.categorie || "Non renseigné";
+
+        document.getElementById("r-nom").textContent =
+            data.nom || "Non renseigné";
+
+        document.getElementById("r-proprietaire").textContent =
+            data.proprietaire || "Non renseigné";
+
+        document.getElementById("r-acces").textContent =
+            data.acces || "Non renseigné";
+
+        document.getElementById("r-description").textContent =
+            data.description || "Non renseigné";
+
+        document.getElementById("r-materiaux").textContent =
+            data.materiaux || "Non renseigné";
+
+        document.getElementById("r-periode").textContent =
+            data.periode || "Non renseigné";
+
+        document.getElementById("r-historique").textContent =
+            data.historique || "Non renseigné";
+
+        document.getElementById("r-commentaires").textContent =
+            data.commentaires || "Non renseigné";
+
+document.getElementById("resume8").innerHTML =
+document.getElementById("resume-card").innerHTML;
+        
+    } else {
+
+        nextBtn.textContent =
+            "Suivant";
+
+        nextBtn.style.background =
+            "#9b4b82";
+
+    }
+}
+
+
+
+
+
+
+
+    
+
+
+
+
+
+
+
+
+    
+
+    
+
+
+
+function next(){
+
+    if(cur < pages.length - 1){
+
+        cur++;
+        show();
+
+    }else{
+
+        document.getElementById("f").reset();
+
+        document.getElementById("lat").value =
+            "47.483000";
+
+        document.getElementById("lng").value =
+            "-2.480000";
+
+        marker.setLatLng(
+            [47.483,-2.48]
+        );
+
+        map.setView(
+            [47.483,-2.48],
+            18
+        );
+
+        cur = 0;
+
+        show();
+
+    }
+
+
+
+}
+
+function prev(){
+
+    if(cur>0){
+
+        cur--;
+        show();
+
+    }
+
+}
+
+renderSteps();
+
+const map = L.map("map",{
+    maxZoom:20
+}).setView(
+    [47.483,-2.48],
+    18
+);
+
+L.tileLayer(
+    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {
+        attribution:'© OpenStreetMap',
+        maxZoom:20
+    }
+).addTo(map);
+
+let marker =
+L.marker(
+    [47.483,-2.48],
+    {draggable:true}
+).addTo(map);
+
+
+marker.on("dragend", function(){
+
+    const pos = marker.getLatLng();
+
+    document.getElementById("lat").value =
+        pos.lat.toFixed(6);
+
+    document.getElementById("lng").value =
+        pos.lng.toFixed(6);
+
+    fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${pos.lat}&lon=${pos.lng}`
+    )
+    .then(r => r.json())
+    .then(data => {
+
+        document.getElementById("adresse").value =
+            data.display_name || "";
+
+    });
+
+});
+
+
+
+
+
+
+
+
+
+
+
+    
+    
+    
+    document.getElementById("lat").value="47.483000";
+document.getElementById("lng").value="-2.480000";
+
+/* clic sur la carte */
+
+map.on("click",e=>{
+
+    const lat = e.latlng.lat;
+    const lng = e.latlng.lng;
+
+    document.getElementById("lat").value =
+        lat.toFixed(6);
+
+    document.getElementById("lng").value =
+        lng.toFixed(6);
+
+    marker.setLatLng([lat,lng]);
+
+    fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`
+    )
+    .then(r => r.json())
+    .then(data => {
+
+        document.getElementById("adresse").value =
+            data.display_name || "";
+
+    });
+
+});
+
+
+/* adresse -> GPS */
+
+document.getElementById("adresse")
+.addEventListener("change", rechercherAdresse);
+
+function rechercherAdresse(){
+
+    const adresse =
+        document.getElementById("adresse").value;
+
+    if(!adresse) return;
+
+    fetch(
+        "https://nominatim.openstreetmap.org/search?format=jsonv2&q="
+        + encodeURIComponent(adresse + ", Pénestin")
+    )
+    .then(r => r.json())
+    .then(data => {
+
+        if(!data.length) return;
+
+        const lat = parseFloat(data[0].lat);
+        const lng = parseFloat(data[0].lon);
+
+        document.getElementById("lat").value =
+            lat.toFixed(6);
+
+        document.getElementById("lng").value =
+            lng.toFixed(6);
+
+        marker.setLatLng([lat,lng]);
+
+        map.setView([lat,lng],18);
+
+    });
+
+}
+
+function fileToBase64(file){
+
+    return new Promise((resolve,reject)=>{
+
+        const reader =
+            new FileReader();
+
+        reader.onload = ()=>
+            resolve(reader.result);
+
+        reader.onerror = reject;
+
+        reader.readAsDataURL(file);
+
+    });
+
+}
+
+
+
+
+
+document
+.getElementById("sendBtn")
+.addEventListener(
+"click",
+async()=>{
+
+
+
+const form =
+document.getElementById("f");
+
+
+
+const data = {
+    latitude: document.getElementById("lat").value,
+    longitude: document.getElementById("lng").value,
+
+    commune: document.querySelector('[name="commune"]').value,
+    adresse: document.querySelector('[name="adresse"]').value,
+
+    legende: document.querySelector('[name="legende"]').value,
+    credit_photo: document.querySelector('[name="credit_photo"]').value,
+
+    categorie: document.querySelector('[name="categorie"]').value,
+    nom: document.querySelector('[name="nom"]').value,
+
+    proprietaire: document.querySelector('[name="proprietaire"]').value,
+    acces: document.querySelector('[name="acces"]').value,
+
+    description: document.querySelector('[name="description"]').value,
+    materiaux: document.querySelector('[name="materiaux"]').value,
+
+    periode: document.querySelector('[name="periode"]').value,
+    historique: document.querySelector('[name="historique"]').value,
+
+    commentaires: document.querySelector('[name="commentaires"]').value
+};
+
+
+
+
+
+
+
+const fichier =
+document.querySelector(
+    'input[name="photos"]'
+).files[0];
+
+if(fichier){
+
+    data.photo =
+        await fileToBase64(
+            fichier
+        );
+
+    delete data.photos;
+
+}
+
+console.log("PHOTO =", data.photo);
+console.log("PHOTOS =", data.photos);
+
+try{
+
+    await fetch(
+        WEBAPP_URL,
+        {
+            method:"POST",
+            mode:"no-cors",
+            body:JSON.stringify(data)
+        }
+    );
+
+    document.getElementById("success")
+    .style.display="block";
+
+console.log("Envoi OK");
+console.log(document.getElementById("actions-fin"));
+
+
+    
+    document.getElementById("actions-fin")
+.style.display="block";
+
+    document.getElementById("error")
+    .style.display="none";
+
+}
+catch(error){
+
+    console.error(error);
+
+    document.getElementById("success")
+    .style.display="none";
+
+    document.getElementById("error")
+    .style.display="block";
+
+}
+
+
+
+});
+
+show();
+
+</script>
+
+    
+<div id="actions-fin"
+     style="display:none; text-align:center; margin-top:20px;">
+
+  <a href="index.html"
+     style="
+      display:inline-block;
+      background:#2f65ad;
+      color:white;
+      text-decoration:none;
+      font-size:24px;
+      font-weight:bold;
+      padding:20px 35px;
+      border-radius:20px;
+     ">
+     ⬅ Retour à la carte
+  </a>
+
+</div>
+
+</body>
+</html>
 
