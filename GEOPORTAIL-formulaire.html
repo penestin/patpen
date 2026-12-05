@@ -917,8 +917,6 @@ function prev(){
 
 renderSteps();
 
-
-
 const map = L.map("map",{
   maxZoom:19
 }).setView(
@@ -926,32 +924,43 @@ const map = L.map("map",{
   19
 );
 
-   
 
-const osm = L.tileLayer(
-'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+
+    
+const planIGN = L.tileLayer(
+'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',
 {
-    attribution:'© OpenStreetMap'
-}
-);
+  attribution:'© IGN-F/Geoportail',
+  maxZoom:19,
+  maxNativeZoom:19
+});
 
+   
 const photoIGN = L.tileLayer(
 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg',
 {
-    attribution:'© IGN-F/Geoportail',
-    maxZoom:19,
-    maxNativeZoom:19
-}
-);
+  attribution:'© IGN-F/Geoportail',
+  maxZoom:19,
+  maxNativeZoom:19
+});
 
-osm.addTo(map);
+planIGN.addTo(map);
+
+const marker = L.marker(
+ [47.483,-2.48],
+ { draggable:true }
+).addTo(map);
+
+    
 
 L.control.layers(
 {
-    "🗺️ OpenStreetMap": osm,
-    "📷 Photo aérienne IGN": photoIGN
+ "Cadastre IGN": planIGN,
+ "Photo aérienne IGN": photoIGN,  
 }
 ).addTo(map);
+
+
 
 
 
