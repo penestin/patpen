@@ -924,20 +924,28 @@ const map = L.map("map",{
     18
 );
 
-L.tileLayer(
-    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    {
-        attribution:'© OpenStreetMap',
-        maxZoom:20
-    }
-).addTo(map);
+const planIGN = L.tileLayer(
+'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=PLAN.IGN&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/png',
+{
+ attribution:'© IGN-F/Geoportail',
+ maxZoom:20
+});
 
-let marker =
-L.marker(
-    [47.483,-2.48],
-    {draggable:true}
-).addTo(map);
+const photoIGN = L.tileLayer(
+'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg',
+{
+ attribution:'© IGN-F/Geoportail',
+ maxZoom:20
+});
 
+planIGN.addTo(map);
+
+L.control.layers(
+{
+ "Plan IGN": planIGN,
+ "Photo aérienne IGN": photoIGN
+}
+).addTo(map);
 
 marker.on("dragend", function(){
 
