@@ -919,9 +919,14 @@ renderSteps();
 
 
 
+const map = L.map("map",{
+  maxZoom:19
+}).setView(
+  [47.483,-2.48],
+  19
+);
 
-
-    
+   
 
 const osm = L.tileLayer(
 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
