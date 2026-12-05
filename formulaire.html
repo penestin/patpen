@@ -917,9 +917,9 @@ function prev(){
 
 renderSteps();
 
-const map =
-L.map("map")
-.setView(
+const map = L.map("map",{
+    maxZoom:20
+}).setView(
     [47.483,-2.48],
     18
 );
@@ -927,7 +927,8 @@ L.map("map")
 L.tileLayer(
     'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     {
-        attribution:'© OpenStreetMap'
+        attribution:'© OpenStreetMap',
+        maxZoom:20
     }
 ).addTo(map);
 
