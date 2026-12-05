@@ -918,24 +918,26 @@ function prev(){
 renderSteps();
 
 const map = L.map("map",{
-    maxZoom:20
+  maxZoom:19
 }).setView(
-    [47.483,-2.48],
-    18
+  [47.483,-2.48],
+  18
 );
 
 const planIGN = L.tileLayer(
 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=PLAN.IGN&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/png',
 {
- attribution:'© IGN-F/Geoportail',
- maxZoom:20
+  attribution:'© IGN-F/Geoportail',
+  maxZoom:19,
+  maxNativeZoom:19
 });
 
 const photoIGN = L.tileLayer(
 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg',
 {
- attribution:'© IGN-F/Geoportail',
- maxZoom:20
+  attribution:'© IGN-F/Geoportail',
+  maxZoom:19,
+  maxNativeZoom:19
 });
 
 planIGN.addTo(map);
