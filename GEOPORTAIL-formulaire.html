@@ -949,8 +949,8 @@ const routeIGN = L.tileLayer(
 });
 
 // CADASTRE
-const cadastreIGN = L.tileLayer(
-'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=CADASTRALPARCELS.PARCELLAIRE_EXPRESS&STYLE=bdparcellaire&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/png',
+const planCadastreIGN = L.tileLayer(
+'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',
 {
  attribution:'© IGN-F/Geoportail',
  maxZoom:19,
@@ -960,16 +960,10 @@ const cadastreIGN = L.tileLayer(
 // fond affiché au démarrage
 photoIGN.addTo(map);
 
-const marker = L.marker(
- [47.483,-2.48],
- {draggable:true}
-).addTo(map);
-
 L.control.layers(
 {
  "📷 Photo aérienne IGN": photoIGN,
- "🛣️ Carte routière IGN": routeIGN,
- "🗂️ Cadastre IGN": cadastreIGN
+ "🗺️ Plan / Cadastre IGN": planCadastreIGN
 }
 ).addTo(map);
 
