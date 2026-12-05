@@ -923,49 +923,23 @@ renderSteps();
 
     
 
-const map = L.map("map",{
- maxZoom:19
-}).setView(
- [47.483,-2.48],
- 19
+const osm = L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+    attribution:'© OpenStreetMap'
+}
 );
 
-// PHOTO AERIENNE
 const photoIGN = L.tileLayer(
 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg',
 {
- attribution:'© IGN-F/Geoportail',
- maxZoom:19,
- maxNativeZoom:19
-});
-
-// CARTE ROUTIERE IGN
-const routeIGN = L.tileLayer(
-'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=PLAN.IGN&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/png',
-{
- attribution:'© IGN-F/Geoportail',
- maxZoom:19,
- maxNativeZoom:19
-});
-
-// CADASTRE
-const planCadastreIGN = L.tileLayer(
-'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',
-{
- attribution:'© IGN-F/Geoportail',
- maxZoom:19,
- maxNativeZoom:19
-});
-
-// fond affiché au démarrage
-photoIGN.addTo(map);
-
-L.control.layers(
-{
- "📷 Photo aérienne IGN": photoIGN,
- "🗺️ Plan / Cadastre IGN": planCadastreIGN
+    attribution:'© IGN-F/Geoportail',
+    maxZoom:19,
+    maxNativeZoom:19
 }
-).addTo(map);
+);
+
+osm.addTo(map);
 
 
 
