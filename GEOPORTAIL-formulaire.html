@@ -924,17 +924,8 @@ const map = L.map("map",{
   19
 );
 
-
 const planIGN = L.tileLayer(
 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=PLAN.IGN&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/png',
-{
-  attribution:'© IGN-F/Geoportail',
-  maxZoom:19,
-  maxNativeZoom:19
-});
-
-const photoIGN = L.tileLayer(
-'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg',
 {
   attribution:'© IGN-F/Geoportail',
   maxZoom:19,
