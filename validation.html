@@ -185,10 +185,9 @@ const fiches = data.filter(f => {
 
             <div class="card">
 
-                ${fiche.photos ?
-                    `<img class="photo" src="${fiche.photos}" alt="">`
-                    : ""
-                }
+               <div style="background:#eee;padding:10px;margin-bottom:10px;">
+${fiche.photos || "PAS DE PHOTO"}
+</div>
 
                 <div class="content">
 
