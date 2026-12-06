@@ -188,19 +188,39 @@ Papa.parse(CSV_URL,{
 
     complete:function(results){
 
-        const fiches = results.data.filter(f =>
+        
 
- (f.categorie || "")
- .trim()
- .toLowerCase()
- .replace(/-/g," ") ===
 
- categorieDemandee
- .trim()
- .toLowerCase()
- .replace(/-/g," ")
-);
 
+
+        
+const fiches = results.data.filter(f => {
+
+ const categorieOK =
+   (f.categorie || "")
+     .trim()
+     .toLowerCase()
+     .replace(/-/g," ")
+   ===
+   categorieDemandee
+     .trim()
+     .toLowerCase()
+     .replace(/-/g," ");
+
+ const statutOK =
+   (f.statut || "")
+     .trim()
+     .toLowerCase() === "valider";
+
+ return categorieOK && statutOK;
+
+});
+
+
+
+
+
+        
         document.getElementById("compteur")
             .textContent =
             fiches.length +
