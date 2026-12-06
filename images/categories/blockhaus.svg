@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Calque_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 64 64">
+  <!-- Generator: Adobe Illustrator 30.8.2, SVG Export Plug-In . SVG Version: 2.1.4 Build 7)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: #1565c0;
+      }
+
+      .st1 {
+        fill: #fff;
+      }
+
+      .st2 {
+        fill: #42a5f5;
+      }
+    </style>
+  </defs>
+  <circle class="st0" cx="32" cy="32" r="30"/>
+  <circle class="st2" cx="32" cy="32" r="26"/>
+  <polygon class="st1" points="48.63 44.09 15.53 44.09 15.53 24.7 20.45 17.72 27.24 17.72 43.53 17.46 47.85 22.63 48.63 44.09"/>
+  <rect class="st2" x="20.56" y="24.06" width="23.04" height="4.26"/>
+</svg>
