@@ -190,10 +190,16 @@ Papa.parse(CSV_URL,{
 
         const fiches = results.data.filter(f =>
 
-            (f.categorie || "").trim()
-            .toLowerCase() ===
-            categorieDemandee.trim().toLowerCase()
-        );
+ (f.categorie || "")
+ .trim()
+ .toLowerCase()
+ .replace(/-/g," ") ===
+
+ categorieDemandee
+ .trim()
+ .toLowerCase()
+ .replace(/-/g," ")
+);
 
         document.getElementById("compteur")
             .textContent =
