@@ -189,23 +189,9 @@ console.log("PHOTO =", fiche.photos);
 
 
 
+
                
-<img
-  class="photo"
-  src="${fiche.photos}"
-  onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
->
-
-<div style="display:none;background:#ffebee;padding:10px;">
-Erreur chargement image
-</div>
-
-
-
-
-
-
-
+${fiche.photos || "PAS DE PHOTO"}
 </div>
 
                 <div class="content">
