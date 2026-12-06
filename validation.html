@@ -185,14 +185,22 @@ console.log("PHOTO =", fiche.photos);
 
             <div class="card">
 
-               <div style="background:#eee;padding:10px;margin-bottom:10px;">
+
+
+
+${fiche.photos ? `
+<img class="photo"
+     src="https://drive.google.com/thumbnail?id=${fiche.photos.match(/id=([^&]+)/)?.[1]}&sz=w1200"
+     alt="Photo">
+` : ""}
 
 
 
 
-               
-${fiche.photos || "PAS DE PHOTO"}
-</div>
+
+
+
+
 
                 <div class="content">
 
