@@ -1068,47 +1068,79 @@ function prev(){
 
 renderSteps();
 
-const map = L.map("map",{
-  maxZoom:19
-}).setView(
-  [47.483,-2.48],
-  15
+const map =
+L.map("map")
+.setView(
+    [47.483,-2.48],
+    14
 );
 
 
 
-    
+
+
 const planIGN = L.tileLayer(
-'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',
-{
-  attribution:'© IGN-F/Geoportail',
-  maxZoom:19,
+ 'https://data.geopf.fr/wmts?' +
+ 'SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0' +
+ '&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2' +
+ '&STYLE=normal' +
+ '&TILEMATRIXSET=PM' +
+ '&FORMAT=image/png' +
+ '&TILEMATRIX={z}' +
+ '&TILEROW={y}' +
+ '&TILECOL={x}',
+ {
+  attribution:'© IGN',
+  maxZoom:21,
   maxNativeZoom:19
-});
+}
+);
 
-   
+
 const photoIGN = L.tileLayer(
-'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg',
-{
-  attribution:'© IGN-F/Geoportail',
-  maxZoom:19,
+ 'https://data.geopf.fr/wmts?' +
+ 'SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0' +
+ '&LAYER=ORTHOIMAGERY.ORTHOPHOTOS' +
+ '&STYLE=normal' +
+ '&TILEMATRIXSET=PM' +
+ '&FORMAT=image/jpeg' +
+ '&TILEMATRIX={z}' +
+ '&TILEROW={y}' +
+ '&TILECOL={x}',
+ {
+  attribution:'© IGN',
+  maxZoom:21,
   maxNativeZoom:19
-});
+}
+);
 
-planIGN.addTo(map);
+const osm = L.tileLayer(
+ 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+ {
+  attribution:'© OpenStreetMap'
+ }
+);
 
 const marker = L.marker(
  [47.483,-2.48],
  { draggable:true }
 ).addTo(map);
 
-    
+
+
+planIGN.addTo(map);
+
 
 L.control.layers(
-{
- "Cadastre IGN": planIGN,
- "Photo aérienne IGN": photoIGN,  
-}
+ {
+  "Plan IGN": planIGN,
+  "Photo aérienne IGN": photoIGN,
+  "OpenStreetMap": osm
+ },
+ {},
+ {
+  collapsed: false
+ }
 ).addTo(map);
 
 
