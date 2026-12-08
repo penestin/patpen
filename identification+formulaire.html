@@ -487,6 +487,19 @@ function continuer(){
  const autorisationPublication =
  document.getElementById("autorisationPublication").checked;
 
+ const donneesContributeur = {
+   nom: nom,
+   prenom: prenom,
+   email: email,
+   telephone: document.getElementById("telephone").value.trim(),
+   association: document.getElementById("association").value.trim(),
+   consentementRGPD: true,
+   autorisationContact: autorisationContact,
+   autorisationPublication: autorisationPublication
+ };
+
+
+    
     sauvegarderCoordonnees();
 
     document.getElementById("message").innerHTML =
