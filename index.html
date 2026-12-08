@@ -45,9 +45,29 @@ body{
 ====================== */
 
 header{
-    background:#344e94;
-    color:white;
-    padding:20px;
+ background:#344e94;
+ color:white;
+ padding:20px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:15px;
+}
+
+.logo-penestin{
+ width:150px;
+ max-width:30%;
+ height:auto;
+ object-fit:contain;
+ background:white;
+ border-radius:8px;
+ padding:5px;
+}
+
+@media (max-width:768px){
+ .logo-penestin{
+  width:90px;
+ }
 }
 
 .logo{
@@ -264,16 +284,19 @@ footer a{
 
 <header>
 
-    <div class="logo">
+ <div class="logo">
+  <img src="images/logo-PATPEN-coulogPenestin.svg" alt="PATPEN">
 
-        <img src="images/logo-PATPEN-coulogPenestin.svg" alt="PATPEN">
+  <div class="titre">
+   <h1>PATPEN</h1>
+   <p>Patrimoine & Mémoire de Pénestin</p>
+  </div>
+ </div>
 
-        <div class="titre">
-            <h1>PATPEN</h1>
-            <p>Patrimoine & Mémoire de Pénestin</p>
-        </div>
-
-    </div>
+ <img
+  src="images/Logo PENESTIN PNG.png"
+  alt="Logo de Pénestin"
+  class="logo-penestin">
 
 </header>
 
