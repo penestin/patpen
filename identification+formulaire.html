@@ -529,6 +529,44 @@ site_web: document.getElementById("site_web").value
 }
 
 window.onload = chargerCoordonnees;
+    // Communication avec Google Apps Script
+async function envoyerContributeur(donneesContributeur) {
+
+  try {
+
+    const reponse = await fetch(URL_CONTRIBUTEURS, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify(donneesContributeur),
+      redirect: "follow"
+    });
+
+    if (!reponse.ok) {
+      throw new Error("Erreur HTTP : " + reponse.status);
+    }
+
+    const resultat = await reponse.json();
+
+    if (resultat.succes !== true) {
+      throw new Error(
+        resultat.erreur || "Enregistrement refusé"
+      );
+    }
+
+    return resultat;
+
+  } catch (erreur) {
+
+    console.error(
+      "Erreur de communication PATPEN :",
+      erreur
+    );
+
+    throw erreur;
+  }
+}
 
 </script>
 
