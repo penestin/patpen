@@ -390,7 +390,26 @@ Oublier mes coordonnées
 </div>
 
 </div>
+<!-- Formulaire invisible pour Google Apps Script -->
+<form
+  id="formEnvoiPATPEN"
+  method="POST"
+  target="cadrePATPEN"
+  style="display:none">
 
+  <input
+    type="hidden"
+    name="donnees"
+    id="donneesEnvoiPATPEN">
+
+</form>
+
+<iframe
+  name="cadrePATPEN"
+  id="cadrePATPEN"
+  style="display:none"
+  title="Transmission PATPEN">
+</iframe>
 <script>
 
     // Adresse Google Apps Script - Contributeurs PATPEN
