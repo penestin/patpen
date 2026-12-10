@@ -586,6 +586,27 @@ async function envoyerContributeur(donneesContributeur) {
     throw erreur;
   }
 }
+
+// Envoi par formulaire HTML invisible
+function envoyerParFormulaire(donnees) {
+
+  const formulaire =
+    document.getElementById("formEnvoiPATPEN");
+
+  const champ =
+    document.getElementById("donneesEnvoiPATPEN");
+
+  if (!formulaire || !champ) {
+    throw new Error("Formulaire d'envoi introuvable");
+  }
+
+  champ.value = JSON.stringify(donnees);
+
+  formulaire.action = URL_CONTRIBUTEURS;
+
+  formulaire.submit();
+}
+    
 window.onload = chargerCoordonnees;
 </script>
 </body>
