@@ -534,6 +534,8 @@ site_web: document.getElementById("site_web").value
 
     
     sauvegarderCoordonnees();
+    // Envoi des coordonnées vers Google Sheets
+envoyerParFormulaire(donneesContributeur);
 
  document.getElementById("message").textContent =
 "Coordonnées conservées dans ce navigateur. Enregistrement Google Sheets non encore confirmé.";
