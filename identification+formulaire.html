@@ -534,22 +534,23 @@ site_web: document.getElementById("site_web").value
 
     
     sauvegarderCoordonnees();
-    // Envoi des coordonnées vers Google Sheets
-envoyerParFormulaire(donneesContributeur);
 
- document.getElementById("message").textContent =
-"Coordonnées conservées dans ce navigateur. Enregistrement Google Sheets non encore confirmé.";
-
-    setTimeout(function(){
-
-        window.location.href =
-        "formulaire.html";
-
-    },1000);
-
+try {
+  envoyerParFormulaire(donneesContributeur);
+} catch (erreur) {
+  console.error("Envoi PATPEN :", erreur);
 }
 
+document.getElementById("message").textContent =
+  "Vos coordonnées sont conservées dans ce navigateur. " +
+  "Leur enregistrement dans Google Sheets n'est pas confirmé. " +
+  "Vous pouvez poursuivre votre contribution.";
 
+setTimeout(function() {
+  window.location.href = "formulaire.html";
+}, 3000);
+
+}
     // Communication avec Google Apps Script
 async function envoyerContributeur(donneesContributeur) {
 
