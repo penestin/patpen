@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE html>.catch(error => {
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -410,12 +410,10 @@ function changerStatut(id, statut){
   charger();
 
 })
-    .catch(error => {
-
-        console.error(error);
-
-    });
-
+.catch(error => {
+  console.error(error);
+  alert("Impossible de modifier le statut : " + error.message);
+});
 }
     
 
