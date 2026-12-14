@@ -123,8 +123,23 @@ button:hover{
 
 <div class="container">
 
-    <div id="compteur" class="compteur">
-        Chargement...
+ <div class="actions" style="margin-bottom:20px;">
+
+  <button
+   class="revoir"
+   onclick="afficherFichesTraitees()">
+   ↩️ Corriger une validation
+  </button>
+
+  <button
+   class="valider"
+   onclick="charger()">
+   📋 Contributions à valider
+  </button>
+
+ </div>
+
+ <div id="compteur" class="compteur">
     </div>
 
     <div id="liste"></div>
@@ -299,7 +314,77 @@ ${fiche.photos ? `
 
 
 }
+function afficherFichesTraitees() {
 
+  fetch(API_URL)
+    .then(r => r.json())
+    .then(data => {
+
+      const fiches = data.filter(f => {
+
+        const statut = String(f.statut || "")
+          .trim()
+          .toLowerCase();
+
+        return (
+          statut === "validé" ||
+          statut === "valider" ||
+          statut === "refusé" ||
+          statut === "à revoir"
+        );
+      });
+
+      document.getElementById("compteur").textContent =
+        fiches.length + " contribution(s) déjà traitée(s)";
+
+      const liste = document.getElementById("liste");
+      liste.innerHTML = "";
+
+      fiches.forEach(fiche => {
+
+        const carte = document.createElement("div");
+        carte.className = "card";
+
+        const contenu = document.createElement("div");
+        contenu.className = "content";
+
+        const titre = document.createElement("h2");
+        titre.textContent = fiche.nom || "Sans nom";
+
+        const informations = document.createElement("p");
+        informations.textContent =
+          "ID : " + (fiche.id || "") +
+          " | Statut : " + (fiche.statut || "");
+
+        const bouton = document.createElement("button");
+        bouton.className = "revoir";
+        bouton.textContent = "↩️ Remettre en attente";
+
+        bouton.addEventListener("click", function() {
+          if (confirm("Remettre cette contribution en attente ?")) {
+            changerStatut(fiche.id, "En attente");
+          }
+        });
+
+        contenu.appendChild(titre);
+        contenu.appendChild(informations);
+        contenu.appendChild(bouton);
+        carte.appendChild(contenu);
+        liste.appendChild(carte);
+
+      });
+
+      if (fiches.length === 0) {
+        liste.textContent = "Aucune contribution déjà traitée.";
+      }
+
+    })
+    .catch(error => {
+      console.error(error);
+      document.getElementById("compteur").textContent =
+        "Erreur de chargement";
+    });
+}
 function changerStatut(id, statut){
 
     fetch(API_URL,{
@@ -313,12 +398,18 @@ function changerStatut(id, statut){
             valideur:"Noël JOLY"
         })
     })
-    .then(response => response.text())
-    .then(() => {
+.then(response => response.json())
+.then(resultat => {
 
-        charger();
+  if (resultat.success !== true) {
+    throw new Error(
+      resultat.message || "Modification non enregistrée"
+    );
+  }
 
-    })
+  charger();
+
+})
     .catch(error => {
 
         console.error(error);
