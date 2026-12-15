@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Validation des contributions PATPEN</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:#f5f5f5;
+}
+
+header{
+    background:#0b5394;
+    color:white;
+    text-align:center;
+    padding:20px;
+}
+
+header h1{
+    margin:0;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+    padding:20px;
+}
+
+.compteur{
+    font-size:20px;
+    font-weight:bold;
+    margin-bottom:20px;
+}
+
+.card{
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 2px 8px rgba(0,0,0,0.15);
+    margin-bottom:30px;
+}
+
+.photo{
+    width:100%;
+    max-height:400px;
+    object-fit:cover;
+    display:block;
+}
+
+.content{
+    padding:20px;
+}
+
+.content h2{
+    margin-top:0;
+    color:#0b5394;
+}
+
+.meta{
+    color:#666;
+    margin-bottom:15px;
+}
+
+.info{
+    margin:8px 0;
+}
+
+.actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:20px;
+}
+
+button{
+    border:none;
+    padding:12px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.valider{
+    background:#1b8f3d;
+    color:white;
+}
+
+.refuser{
+    background:#c62828;
+    color:white;
+}
+
+
+.revoir{
+    background:#ff9800;
+    color:white;
+}
+
+button:hover{
+    opacity:0.9;
+}
+
+.vide{
+    text-align:center;
+    padding:40px;
+    background:white;
+    border-radius:12px;
+}
+
+ .modifier{background:#1769aa;color:white} .edition{display:none;background:#fff;border:2px solid #1769aa;border-radius:12px;padding:20px;margin:20px 0} .edition.visible{display:block} .edition label{display:block;font-weight:bold;margin:12px 0 5px} .edition input,.edition textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid #aaa;border-radius:6px;font:inherit} .edition textarea{min-height:85px} .edition .actions{margin-top:18px} .annuler{background:#ddd;color:#222} .etat{margin-top:10px} .info{white-space:pre-wrap;overflow-wrap:anywhere} .photo{object-fit:contain;background:#eee} </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Validation des contributions PATPEN</h1>
+</header>
+
+<div class="container">
+
+ <div class="actions" style="margin-bottom:20px;">
+
+  <button
+   class="revoir"
+   onclick="afficherFichesTraitees()">
+   ↩️ Corriger une validation
+  </button>
+
+  <button
+   class="valider"
+   onclick="afficherAttente()">
+   📋 Contributions à valider
+  </button>
+
+ </div>
+
+ <div id="compteur" class="compteur">
+    </div>
+
+    <div id="liste"></div>
+
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbx4n1FdZuN-jMrM3myRBQzR8PNpPQP6CvVGW1boaHH07MkEtvzHYd9PX7c40mepltmc7w/exec";
+const champs = [
+  ['nom','Nom'],['categorie','Catégorie'],['commune','Commune'],
+  ['adresse','Adresse'],['acces','Accès'],['proprietaire','Propriétaire'],
+  ['description','Description'],['materiaux','Matériaux'],['periode','Période'],
+  ['historique','Historique'],['commentaires','Commentaires'],['photos','Lien de la photo Google Drive']
+];
+let toutesFiches = [], vue = 'attente';
+const echapper = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function urlPhoto(valeur){
+  const texte = String(valeur || '');
+  const id = texte.match(/[?&]id=([a-zA-Z0-9_-]+)/)?.[1] || texte.match(/\/d\/([a-zA-Z0-9_-]+)/)?.[1];
+  if(id) return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1200';
+  return /^https:\/\//i.test(texte) ? texte : '';
+}
+async function charger(){
+  document.getElementById('compteur').textContent = 'Chargement…';
+  try {
+    const r = await fetch(API_URL);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const data = await r.json();
+    if(!Array.isArray(data)) throw new Error('Réponse inattendue');
+    toutesFiches = data;
+    afficher();
+  } catch(e){document.getElementById('compteur').textContent='Erreur de chargement : '+e.message;}
+}
+function afficherFichesTraitees(){vue='traitees';afficher();}
+function afficherAttente(){vue='attente';afficher();}
+function afficher(){
+  const fiches = toutesFiches.filter(f=>{
+    const st=String(f.statut||'').trim().toLowerCase();
+    return vue==='attente' ? ['en attente','à valider'].includes(st) : ['validé','valider','refusé','à revoir'].includes(st);
+  });
+  document.getElementById('compteur').textContent=fiches.length+(vue==='attente'?' contribution(s) à valider':' contribution(s) déjà traitée(s)');
+  const liste=document.getElementById('liste'); liste.replaceChildren();
+  if(!fiches.length){liste.innerHTML='<div class="vide">Aucune contribution dans cette catégorie.</div>';return;}
+  fiches.forEach(f=>{
+    const card=document.createElement('article');card.className='card';
+    const photo=urlPhoto(f.photos);
+    if(photo){const img=document.createElement('img');img.className='photo';img.alt='Photographie de la fiche';img.src=photo;card.appendChild(img);}
+    const content=document.createElement('div');content.className='content';
+    const titre=document.createElement('h2');titre.textContent=f.nom||'Sans nom';content.appendChild(titre);
+    const meta=document.createElement('div');meta.className='meta';meta.textContent=[f.categorie,f.commune].filter(Boolean).join(' • ');content.appendChild(meta);
+    const valeurs=[['ID',f.id],['Statut',f.statut],['Adresse',f.adresse],['Accès',f.acces],['Propriétaire',f.proprietaire],['Description',f.description],['Matériaux',f.materiaux],['Période',f.periode],['Historique',f.historique],['Commentaires',f.commentaires]];
+    valeurs.forEach(([label,val])=>{const div=document.createElement('div');div.className='info';const strong=document.createElement('strong');strong.textContent=label+' : ';div.append(strong,document.createTextNode(val||'-'));content.appendChild(div);});
+    const actions=document.createElement('div');actions.className='actions';
+    function bouton(texte,classe,fn){const b=document.createElement('button');b.type='button';b.className=classe;b.textContent=texte;b.addEventListener('click',fn);actions.appendChild(b);}
+    bouton('✏️ Modifier la fiche','modifier',()=>ouvrirEdition(f,card));
+    if(vue==='attente'){
+      bouton('✅ Valider','valider',()=>changerStatut(f.id,'Valider'));
+      bouton('❌ Refuser','refuser',()=>changerStatut(f.id,'Refusé'));
+      bouton('🔄 À revoir','revoir',()=>changerStatut(f.id,'À revoir'));
+    }else bouton('↩️ Remettre en attente','revoir',()=>{if(confirm('Remettre cette contribution en attente ?'))changerStatut(f.id,'En attente');});
+    content.appendChild(actions);card.appendChild(content);liste.appendChild(card);
+  });
+}
+function ouvrirEdition(f,card){
+  document.querySelectorAll('.edition').forEach(el=>el.remove());
+  const section=document.createElement('section');section.className='edition visible';
+  const titre=document.createElement('h3');titre.textContent='Modifier la fiche '+(f.id||'');section.appendChild(titre);
+  const note=document.createElement('p');note.textContent='La photo se modifie pour l’instant en collant son lien Google Drive. L’envoi direct d’un fichier photo nécessitera une fonction Apps Script supplémentaire.';section.appendChild(note);
+  const form=document.createElement('form');
+  champs.forEach(([cle,libelle])=>{
+    const label=document.createElement('label');label.textContent=libelle;label.htmlFor='edit-'+cle;
+    const el=['description','historique','commentaires'].includes(cle)?document.createElement('textarea'):document.createElement('input');
+    el.id='edit-'+cle;el.name=cle;el.value=f[cle]||'';if(el.tagName==='INPUT')el.type='text';
+    form.append(label,el);
+  });
+  const actions=document.createElement('div');actions.className='actions';
+  const save=document.createElement('button');save.type='submit';save.className='valider';save.textContent='💾 Enregistrer les modifications';
+  const cancel=document.createElement('button');cancel.type='button';cancel.className='annuler';cancel.textContent='Annuler';cancel.addEventListener('click',()=>section.remove());
+  actions.append(save,cancel);form.appendChild(actions);
+  const etat=document.createElement('p');etat.className='etat';etat.setAttribute('role','status');form.appendChild(etat);
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();save.disabled=true;etat.textContent='Enregistrement en cours…';
+    const modifications=Object.fromEntries(champs.map(([cle])=>[cle,form.elements[cle].value.trim()]));
+    try{
+      const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'modifierFiche',id:f.id,modifications})});
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      const resultat=await r.json();
+      if(resultat.success!==true || resultat.action!=='modifierFiche')throw new Error(resultat.message||'Le script Apps Script doit être adapté pour confirmer la modification des champs.');
+      section.remove();await charger();
+    }catch(err){etat.textContent='Non enregistré : '+err.message;save.disabled=false;}
+  });
+  section.appendChild(form);card.appendChild(section);section.scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function changerStatut(id,statut){
+  try{
+    const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id,statut,valideur:'Noël JOLY'})});
+    const resultat=await r.json();
+    if(resultat.success!==true)throw new Error(resultat.message||'Modification non enregistrée');
+    await charger();
+  }catch(e){alert('Impossible de modifier le statut : '+e.message);}
+}
+charger();
+</script>
+
+</body>
+</html>
