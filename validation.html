@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head>
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -112,7 +112,7 @@ button:hover{
     border-radius:12px;
 }
 
-</style>
+ .modifier{background:#1466a4;color:white}.edition{border-top:2px solid #1466a4;margin-top:18px;padding-top:15px}.edition label{display:block;font-weight:bold;margin:12px 0 5px}.edition input:not([type=file]),.edition textarea{width:100%;box-sizing:border-box;padding:9px;border:1px solid #aaa;border-radius:5px}.edition textarea{min-height:75px}.edition img{max-width:100%;max-height:260px;object-fit:contain}.info{white-space:pre-wrap;overflow-wrap:anywhere}.annuler{background:#ddd} </style>
 </head>
 
 <body>
@@ -133,7 +133,7 @@ button:hover{
 
   <button
    class="valider"
-   onclick="charger()">
+   onclick="afficherAttente()">
    📋 Contributions à valider
   </button>
 
@@ -147,277 +147,16 @@ button:hover{
 </div>
 
 <script>
-
-const API_URL =
-"https://script.google.com/macros/s/AKfycbx4n1FdZuN-jMrM3myRBQzR8PNpPQP6CvVGW1boaHH07MkEtvzHYd9PX7c40mepltmc7w/exec";
-
+const API_URL='https://script.google.com/macros/s/AKfycbx4n1FdZuN-jMrM3myRBQzR8PNpPQP6CvVGW1boaHH07MkEtvzHYd9PX7c40mepltmc7w/exec';
+const champs=[['nom','Nom'],['commune','Commune'],['adresse','Adresse'],['categorie','Catégorie'],['proprietaire','Propriétaire'],['acces','Accès'],['description','Description'],['materiaux','Matériaux'],['periode','Période'],['historique','Historique'],['commentaires','Commentaires']];
+let fiches=[],mode='attente';
+function photoURL(v){let t=String(v||'');let id=t.match(/[?&]id=([\w-]+)/)?.[1]||t.match(/\/d\/([\w-]+)/)?.[1];return id?'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1200':/^https:\/\//.test(t)?t:'';}
+function element(tag,txt,classe){let e=document.createElement(tag);if(txt!==null)e.textContent=txt;if(classe)e.className=classe;return e;}
+async function charger(){document.getElementById('compteur').textContent='Chargement…';try{let r=await fetch(API_URL);if(!r.ok)throw Error('HTTP '+r.status);fiches=await r.json();if(!Array.isArray(fiches))throw Error('Réponse inattendue');afficher();}catch(e){document.getElementById('compteur').textContent='Erreur : '+e.message;}}
+function afficherAttente(){mode='attente';afficher();}
+function afficherFichesTraitees(){mode='traitees';afficher();}
+function afficher(){const visibles=fiches.filter(f=>{let st=String(f.statut||'').trim().toLowerCase();return mode==='attente'?['en attente','à valider'].includes(st):['validé','valider','refusé','à revoir'].includes(st)});document.getElementById('compteur').textContent=visibles.length+(mode==='attente'?' contribution(s) à valider':' contribution(s) traitée(s)');let liste=document.getElementById('liste');liste.replaceChildren();if(!visibles.length){liste.append(element('div','Aucune contribution dans cette catégorie.','vide'));return;}visibles.forEach(f=>{let card=element('div',null,'card');let url=photoURL(f.photos);if(url){let im=element('img');im.src=url;im.alt='Photo de la contribution';im.className='photo';card.append(im);}let content=element('div',null,'content');content.append(element('h2',f.nom||'Sans nom'),element('div',[f.categorie,f.commune].filter(Boolean).join(' • '),'meta'));[['ID',f.id],['Statut',f.statut],['Adresse',f.adresse],['Accès',f.acces],['Propriétaire',f.proprietaire],['Description',f.description],['Matériaux',f.materiaux],['Période',f.periode],['Historique',f.historique],['Commentaires',f.commentaires]].forEach(([k,v])=>{let d=element('div',null,'info');d.append(element('strong',k+' : '),document.createTextNode(v||'-'));content.append(d)});let actions=element('div',null,'actions');const btn=(text,cls,fn)=>{let b=element('button',text,cls);b.type='button';b.addEventListener('click',fn);actions.append(b);};btn('✏️ Modifier la fiche','modifier',()=>editer(f,content));if(mode==='attente'){btn('✅ Valider','valider',()=>statut(f.id,'Valider'));btn('❌ Refuser','refuser',()=>statut(f.id,'Refusé'));btn('🔄 À revoir','revoir',()=>statut(f.id,'À revoir'));}else{btn('↩️ Remettre en attente','revoir',()=>statut(f.id,'En attente'));}content.append(actions);card.append(content);liste.append(card);});}
+function editer(f,content){document.querySelectorAll('.edition').forEach(x=>x.remove());let section=element('section',null,'edition');section.append(element('h3','Modifier '+f.id));let form=element('form');champs.forEach(([key,label])=>{let lab=element('label',label);let field=['description','historique','commentaires'].includes(key)?element('textarea'):element('input');field.name=key;field.id='edit-'+key;field.value=f[key]||'';lab.htmlFor=field.id;form.append(lab,field);});let label=element('label','📷 Changer la photo (JPEG, PNG ou WebP)');let input=element('input');input.type='file';input.accept='image/jpeg,image/png,image/webp';label.append(input);form.append(label);let preview=element('img');preview.alt='Aperçu de la nouvelle photographie';preview.hidden=true;form.append(preview);let photo=null;input.addEventListener('change',async()=>{photo=null;preview.hidden=true;let file=input.files[0];if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('Choisir une image JPEG, PNG ou WebP.');input.value='';return;}try{let img=new Image();let src=URL.createObjectURL(file);await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=src});let ratio=Math.min(1,1600/img.naturalWidth,1600/img.naturalHeight);let canvas=document.createElement('canvas');canvas.width=Math.round(img.naturalWidth*ratio);canvas.height=Math.round(img.naturalHeight*ratio);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);photo=canvas.toDataURL('image/jpeg',0.82);URL.revokeObjectURL(src);preview.src=photo;preview.hidden=false;}catch(e){alert('Impossible de lire cette photo.');}});let actions=element('div',null,'actions');let save=element('button','💾 Enregistrer','valider');save.type='submit';let cancel=element('button','Annuler','annuler');cancel.type='button';cancel.addEventListener('click',()=>section.remove());actions.append(save,cancel);form.append(actions);let status=element('p');status.setAttribute('role','status');form.append(status);form.addEventListener('submit',async ev=>{ev.preventDefault();save.disabled=true;status.textContent='Enregistrement en cours…';let modifications=Object.fromEntries(champs.map(([key])=>[key,form.elements[key].value]));let payload={action:'modifierFiche',id:f.id,modifications};if(photo)payload.photo=photo;try{let r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});let data=await r.json();if(data.success!==true||data.action!=='modifierFiche')throw Error(data.message||'Réponse inattendue du script');section.remove();await charger();}catch(e){status.textContent='Non enregistré : '+e.message;save.disabled=false;}});section.append(form);content.append(section);section.scrollIntoView({behavior:'smooth',block:'start'});}
+async function statut(id,val){if(!confirm('Confirmer le statut « '+val+' » ?'))return;try{let r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id,statut:val})});let data=await r.json();if(data.success!==true)throw Error(data.message||'Échec');await charger();}catch(e){alert('Erreur : '+e.message);}}
 charger();
-
-function charger(){
-
-    fetch(API_URL)
-    .then(r => r.json())
-    .then(data => {
-
-const fiches = data.filter(f => {
-
-    const statut = String(
-        f.statut || ""
-    )
-    .trim()
-    .toLowerCase();
-
-    return (
-        statut === "en attente" ||
-        statut === "à valider" 
-
-    );
-
-});
-
-        document.getElementById("compteur").innerHTML =
-            fiches.length + " contribution(s) à valider";
-
-        const liste =
-            document.getElementById("liste");
-
-        liste.innerHTML = "";
-
-        if(fiches.length === 0){
-
-            liste.innerHTML = `
-                <div class="vide">
-                    ✅ Aucune contribution en attente.
-                </div>
-            `;
-
-            return;
-        }
-
-        fiches.forEach(fiche => {
-console.log("PHOTO =", fiche.photos);
-            liste.innerHTML += `
-
-            <div class="card">
-
-
-
-
-${fiche.photos ? `
-<img class="photo"
-     src="https://drive.google.com/thumbnail?id=${fiche.photos.match(/id=([^&]+)/)?.[1]}&sz=w1200"
-     alt="Photo">
-` : ""}
-
-
-
-
-
-
-
-
-
-                <div class="content">
-
-                    <h2>${fiche.nom || "Sans nom"}</h2>
-
-                    <div class="meta">
-                        ${fiche.categorie || ""}
-                        •
-                        ${fiche.commune || ""}
-                    </div>
-
-                    <div class="info">
-                        <strong>ID :</strong>
-                        ${fiche.id || ""}
-                    </div>
-
-                    <div class="info">
-                        <strong>Adresse :</strong>
-                        ${fiche.adresse || "-"}
-                    </div>
-
-                    <div class="info">
-                        <strong>Accès :</strong>
-                        ${fiche.acces || "-"}
-                    </div>
-
-                    <div class="info">
-                        <strong>Propriétaire :</strong>
-                        ${fiche.proprietaire || "-"}
-                    </div>
-
-                    <div class="info">
-                        <strong>Description :</strong><br>
-                        ${fiche.description || "-"}
-                    </div>
-
-                    <div class="info">
-                        <strong>Matériaux :</strong>
-                        ${fiche.materiaux || "-"}
-                    </div>
-
-                    <div class="info">
-                        <strong>Période :</strong>
-                        ${fiche.periode || "-"}
-                    </div>
-
-                    <div class="info">
-                        <strong>Historique :</strong><br>
-                        ${fiche.historique || "-"}
-                    </div>
-
-                    <div class="info">
-                        <strong>Commentaires :</strong><br>
-                        ${fiche.commentaires || "-"}
-                    </div>
-
-                    <div class="actions">
-
-                        <button
-                            class="valider"
-                            onclick="changerStatut('${fiche.id}','Valider')">
-                            ✅ Valider
-                        </button>
-
-                        <button
-                            class="refuser"
-                            onclick="changerStatut('${fiche.id}','Refusé')">
-                            ❌ Refuser
-                        </button>
-
-                        <button
-                            class="revoir"
-                            onclick="changerStatut('${fiche.id}','À revoir')">
-                            🔄 À revoir
-                        </button>
-
-                    </div>
-
-                </div>
-
-
-            </div>
-
-            `;
-        });
-
-    })
-    .catch(error => {
-
-        console.error(error);
-
-        document.getElementById("compteur").innerHTML =
-            "Erreur de chargement";
-
-    });
-
-
-}
-function afficherFichesTraitees() {
-
-  fetch(API_URL)
-    .then(r => r.json())
-    .then(data => {
-
-      const fiches = data.filter(f => {
-
-        const statut = String(f.statut || "")
-          .trim()
-          .toLowerCase();
-
-        return (
-          statut === "validé" ||
-          statut === "valider" ||
-          statut === "refusé" ||
-          statut === "à revoir"
-        );
-      });
-
-      document.getElementById("compteur").textContent =
-        fiches.length + " contribution(s) déjà traitée(s)";
-
-      const liste = document.getElementById("liste");
-      liste.innerHTML = "";
-
-      fiches.forEach(fiche => {
-
-        const carte = document.createElement("div");
-        carte.className = "card";
-
-        const contenu = document.createElement("div");
-        contenu.className = "content";
-
-        const titre = document.createElement("h2");
-        titre.textContent = fiche.nom || "Sans nom";
-
-        const informations = document.createElement("p");
-        informations.textContent =
-          "ID : " + (fiche.id || "") +
-          " | Statut : " + (fiche.statut || "");
-
-        const bouton = document.createElement("button");
-        bouton.className = "revoir";
-        bouton.textContent = "↩️ Remettre en attente";
-
-        bouton.addEventListener("click", function() {
-          if (confirm("Remettre cette contribution en attente ?")) {
-            changerStatut(fiche.id, "En attente");
-          }
-        });
-
-        contenu.appendChild(titre);
-        contenu.appendChild(informations);
-        contenu.appendChild(bouton);
-        carte.appendChild(contenu);
-        liste.appendChild(carte);
-
-      });
-
-      if (fiches.length === 0) {
-        liste.textContent = "Aucune contribution déjà traitée.";
-      }
-
-    })
-    .catch(error => {
-      console.error(error);
-      document.getElementById("compteur").textContent =
-        "Erreur de chargement";
-    });
-}
-function changerStatut(id, statut){
-
-    fetch(API_URL,{
-        method:"POST",
-        headers:{
-            "Content-Type":"text/plain;charset=utf-8"
-        },
-        body:JSON.stringify({
-            id:id,
-            statut:statut,
-            valideur:"Noël JOLY"
-        })
-    })
-.then(response => response.json())
-.then(resultat => {
-
-  if (resultat.success !== true) {
-    throw new Error(
-      resultat.message || "Modification non enregistrée"
-    );
-  }
-
-  charger();
-
-})
-.catch(error => {
-  console.error(error);
-  alert("Impossible de modifier le statut : " + error.message);
-});
-}
-    
-
-</script>
-
-</body>
-</html>
+</script></body></html>
